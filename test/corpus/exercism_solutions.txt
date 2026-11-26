@@ -1,0 +1,189 @@
+================================================================================
+Hyper method call with a function reference
+================================================================================
+
+@list».&function
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (expression_statement
+    (method_call
+      invocant: (variable)
+      method: (identifier))))
+
+================================================================================
+Hyper method call with a block
+================================================================================
+
+@digits>>.&{ $_ ** $exponent }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (expression_statement
+    (method_call
+      invocant: (variable)
+      method: (block
+        (expression_statement
+          (binary_expression
+            left: (variable)
+            right: (variable)))))))
+
+================================================================================
+Dual hyper operators
+================================================================================
+
+$n == sum .comb >>**>> .chars with $n
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement_modifier
+    body: (binary_expression
+      left: (variable)
+      right: (binary_expression
+        left: (method_call
+          invocant: (identifier)
+          method: (identifier))
+        right: (topic_method_call
+          method: (identifier))))
+    condition: (variable)))
+
+================================================================================
+Hyper operator with unicode symbols
+================================================================================
+
+(1, 2) »×» 3
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (expression_statement
+    (binary_expression
+      left: (parenthesized_expression
+        (list_expression
+          (integer)
+          (integer)))
+      right: (integer))))
+
+================================================================================
+Hyper pair operator
+================================================================================
+
+<a b> «=>» <1 2>
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (expression_statement
+    (assignment
+      left: (quote_words
+        (word)
+        (word))
+      right: (quote_words
+        (word)
+        (word)))))
+
+================================================================================
+Reversed operator
+================================================================================
+
+11 R%% 3
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (expression_statement
+    (binary_expression
+      left: (integer)
+      right: (integer))))
+
+================================================================================
+Negated chaining operator
+================================================================================
+
+if @a[$i] !== @b[$i] { 1 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (if_statement
+    condition: (binary_expression
+      left: (subscript
+        container: (variable)
+        index: (variable))
+      right: (subscript
+        container: (variable)
+        index: (variable)))
+    consequence: (block
+      (expression_statement
+        (integer)))))
+
+================================================================================
+Infix operator reference
+================================================================================
+
+@a.map(*.reduce: &[*])
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (expression_statement
+    (method_call
+      invocant: (variable)
+      method: (identifier)
+      arguments: (argument_list
+        (method_listop_call
+          invocant: (whatever)
+          method: (identifier)
+          arguments: (operator_reference))))))
+
+================================================================================
+Method call with a colon argument list and a leading-dot decimal
+================================================================================
+
+($x / 2).round: .01
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (expression_statement
+    (method_listop_call
+      invocant: (parenthesized_expression
+        (binary_expression
+          left: (variable)
+          right: (integer)))
+      method: (identifier)
+      arguments: (decimal))))
+
+================================================================================
+Statement modifier with a comma list
+================================================================================
+
+say $_ for 1, 2
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement_modifier
+    body: (listop_call
+      function: (identifier)
+      arguments: (variable))
+    condition: (list_expression
+      (integer)
+      (integer))))
+
+================================================================================
+Private method call is not a negated operator
+================================================================================
+
+self!get-item
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (expression_statement
+    (method_call
+      invocant: (self)
+      method: (identifier))))

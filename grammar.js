@@ -76,6 +76,15 @@ const BINARY_LEVELS = [
 const sym = (/** @type {any} */ op) =>
   typeof op === 'string' && /^[<!]./.test(op) ? token(prec(2, op)) : op;
 
+// Meta operators take the precedence of the operator they modify. `R` reverses
+// the arguments (`R%%`, `R-`), and the hyper forms (`>>+<<`, `«*»`, `»×»`,
+// `>>**>>`) apply the operator to each element of a list.
+const HYPER_SIDES = ['»', '«', '>>', '<<'];
+const metaOps = (/** @type {string[]} */ ops) => [
+  token(prec(2, seq('R', choice(...ops)))),
+  token(prec(2, seq(choice(...HYPER_SIDES), choice(...ops), choice(...HYPER_SIDES)))),
+];
+
 module.exports = grammar({
   name: 'raku',
 
@@ -182,7 +191,7 @@ module.exports = grammar({
     statement_modifier: $ => prec.left(seq(
       field('body', choice($._expressions, $.statement_modifier)),
       field('modifier', choice('if', 'unless', 'with', 'without', 'for', 'while', 'until', 'given', 'when')),
-      field('condition', $._expression),
+      field('condition', $._expressions),
     )),
 
     // ---------------------------------------------------------------------
@@ -502,6 +511,7 @@ module.exports = grammar({
       $.anonymous_variable,
       prec(PREC.LISTOP, $.identifier),
       $.operator_name,
+      $.operator_reference,
       $.self,
       $.whatever,
       $.yada,
@@ -685,9 +695,19 @@ module.exports = grammar({
         choice(
           seq('.', optional(field('modifier', $._method_modifier))),
           field('modifier', alias(token.immediate(prec(1, '!')), '!')),
-          field('modifier', alias(token.immediate(choice('>>.', '».')), '>>.')),
+          seq(
+            field('modifier', alias(token.immediate(choice('>>.', '».')), '>>.')),
+            optional(field('modifier', $._method_modifier)),
+          ),
         ),
         field('method', $._method_name),
+        optional(field('arguments', $.argument_list)),
+      ),
+      // $x.&{ ... }   @list».&{ ... }
+      seq(
+        choice('.', alias(token.immediate(choice('>>.', '».')), '>>.')),
+        field('modifier', $._method_modifier),
+        field('method', $.block),
         optional(field('arguments', $.argument_list)),
       ),
       seq(
@@ -764,34 +784,34 @@ module.exports = grammar({
 
     _op_loose_and: $ => choice(...['and', 'andthen', 'notandthen'].map(op => sym(op))),
 
-    _op_list_infix: $ => choice(...['Z', 'X', '...', '…', '...^', '^...', 'minmax', /[ZX][^\s\w(]+/].map(op => sym(op))),
+    _op_list_infix: $ => choice(...['Z', 'X', '...', '…', '...^', '^...', 'minmax', /[ZX][^\s\w(]+/].map(op => sym(op)), ...metaOps(['...', '…'])),
 
     _op_conditional: $ => choice(...['ff', 'ff^', '^ff', '^ff^', 'fff', 'fff^', '^fff', '^fff^'].map(op => sym(op))),
 
-    _op_tight_or: $ => choice(...['||', '^^', '//', 'min', 'max'].map(op => sym(op))),
+    _op_tight_or: $ => choice(...['||', '^^', '//', 'min', 'max'].map(op => sym(op)), ...metaOps(['||', '^^', '//'])),
 
-    _op_tight_and: $ => choice(...['&&'].map(op => sym(op))),
+    _op_tight_and: $ => choice(...['&&'].map(op => sym(op)), ...metaOps(['&&'])),
 
     _op_chaining: $ => choice(...['==', '!=', '≠', '<', '<=', '≤', '>', '>=', '≥', 'eq', 'ne', 'lt', 'le', 'gt', 'ge',
           '~~', '!~~', '===', '!===', 'eqv', '!eqv', '=~=', '≅', '=:=', '!=:=', 'before', 'after',
           '(elem)', '∈', '∉', '(cont)', '∋', '∌', '(<)', '⊂', '(<=)', '⊆', '(>)', '⊃', '(>=)', '⊇',
-          '%%',].map(op => sym(op))),
+          '%%', '!==', '!<', '!>', '!<=', '!>='].map(op => sym(op)), ...metaOps(['==', '!=', '<', '<=', '>', '>=', '~~', '===', '%%'])),
 
-    _op_structural: $ => choice(...['..', '..^', '^..', '^..^', 'cmp', 'leg', '<=>', 'but', 'does', 'coll', 'unicmp',].map(op => sym(op))),
+    _op_structural: $ => choice(...['..', '..^', '^..', '^..^', 'cmp', 'leg', '<=>', 'but', 'does', 'coll', 'unicmp',].map(op => sym(op)), ...metaOps(['..', '<=>'])),
 
-    _op_junctive_or: $ => choice(...['|', '^'].map(op => sym(op))),
+    _op_junctive_or: $ => choice(...['|', '^'].map(op => sym(op)), ...metaOps(['|', '^'])),
 
-    _op_junctive_and: $ => choice(...['&'].map(op => sym(op))),
+    _op_junctive_and: $ => choice(...['&'].map(op => sym(op)), ...metaOps(['&'])),
 
-    _op_concat: $ => choice(...['~', '∘', 'o'].map(op => sym(op))),
+    _op_concat: $ => choice(...['~', '∘', 'o'].map(op => sym(op)), ...metaOps(['~', '∘'])),
 
-    _op_replication: $ => choice(...['x', 'xx'].map(op => sym(op))),
+    _op_replication: $ => choice(...['x', 'xx'].map(op => sym(op)), ...metaOps(['x', 'xx'])),
 
-    _op_additive: $ => choice(...['+', '-', '−', '+|', '+^', '~|', '~^', '?|', '?^', '(|)', '∪', '(&)', '∩', '(-)', '∖', '(^)', '⊖'].map(op => sym(op))),
+    _op_additive: $ => choice(...['+', '-', '−', '+|', '+^', '~|', '~^', '?|', '?^', '(|)', '∪', '(&)', '∩', '(-)', '∖', '(^)', '⊖'].map(op => sym(op)), ...metaOps(['+', '-', '−', '+|', '+^', '~|', '~^', '?|', '?^'])),
 
-    _op_multiplicative: $ => choice(...['*', '×', alias($._slash, '/'), '÷', '%', 'div', 'mod', 'gcd', 'lcm', '+&', '+<', '+>', '~&', '~<', '~>', '?&', '(.)', '⊍'].map(op => sym(op))),
+    _op_multiplicative: $ => choice(...['*', '×', alias($._slash, '/'), '÷', '%', 'div', 'mod', 'gcd', 'lcm', '+&', '+<', '+>', '~&', '~<', '~>', '?&', '(.)', '⊍'].map(op => sym(op)), ...metaOps(['*', '×', '/', '÷', '%', '+&', '+<', '+>', '~&', '~<', '~>', '?&'])),
 
-    _op_exponent: $ => choice(...['**'].map(op => sym(op))),
+    _op_exponent: $ => choice(...['**'].map(op => sym(op)), ...metaOps(['**'])),
 
     ternary_expression: $ => prec.right(PREC.CONDITIONAL, seq(
       field('condition', $._expression),
@@ -811,7 +831,7 @@ module.exports = grammar({
       )),
       prec.right(PREC.ITEM_ASSIGN, seq(
         field('left', $._expression),
-        field('operator', choice('=>', '⇒')),
+        field('operator', choice('=>', '⇒', ...metaOps(['=>']))),
         field('right', $._expression),
       )),
     ),
@@ -882,6 +902,7 @@ module.exports = grammar({
     decimal: _ => token(choice(
       /\d[\d_]*\.\d[\d_]*([eE][-+]?\d+)?/,
       /\d[\d_]*[eE][-+]?\d+/,
+      /\.\d[\d_]*([eE][-+]?\d+)?/,
       'Inf', 'NaN', '∞',
     )),
 
@@ -1015,6 +1036,9 @@ module.exports = grammar({
       '$¢',
       /[@%]_/,
     )),
+
+    // &[+]  &[*]  &[<=>]: a reference to an infix operator
+    operator_reference: _ => token(prec(2, /&\[[^\]\s]+\]/)),
 
     sigilless_variable: _ => token(seq('\\', IDENT)),
   },

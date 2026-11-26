@@ -72,6 +72,10 @@
         "named": true
       },
       {
+        "type": "operator_reference",
+        "named": true
+      },
+      {
         "type": "package_declaration",
         "named": true
       },
@@ -363,6 +367,14 @@
         "required": false,
         "types": [
           {
+            "type": "!<",
+            "named": false
+          },
+          {
+            "type": "!<=",
+            "named": false
+          },
+          {
             "type": "!=",
             "named": false
           },
@@ -371,7 +383,19 @@
             "named": false
           },
           {
+            "type": "!==",
+            "named": false
+          },
+          {
             "type": "!===",
+            "named": false
+          },
+          {
+            "type": "!>",
+            "named": false
+          },
+          {
+            "type": "!>=",
             "named": false
           },
           {
@@ -1019,6 +1043,10 @@
           },
           {
             "type": "operator_name",
+            "named": true
+          },
+          {
+            "type": "operator_reference",
             "named": true
           },
           {
@@ -1957,6 +1985,10 @@
             "named": true
           },
           {
+            "type": "operator_reference",
+            "named": true
+          },
+          {
             "type": "package_declaration",
             "named": true
           },
@@ -2027,6 +2059,10 @@
         "required": false,
         "types": [
           {
+            "type": "block",
+            "named": true
+          },
+          {
             "type": "identifier",
             "named": true
           },
@@ -2041,7 +2077,7 @@
         ]
       },
       "modifier": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -2128,6 +2164,10 @@
           },
           {
             "type": "operator_name",
+            "named": true
+          },
+          {
+            "type": "operator_reference",
             "named": true
           },
           {
@@ -2795,6 +2835,10 @@
             "named": true
           },
           {
+            "type": "operator_reference",
+            "named": true
+          },
+          {
             "type": "package_declaration",
             "named": true
           },
@@ -3349,6 +3393,10 @@
           {
             "type": "_expression",
             "named": true
+          },
+          {
+            "type": "list_expression",
+            "named": true
           }
         ]
       },
@@ -3560,6 +3608,10 @@
           },
           {
             "type": "operator_name",
+            "named": true
+          },
+          {
+            "type": "operator_reference",
             "named": true
           },
           {
@@ -4582,6 +4634,14 @@
     "named": false
   },
   {
+    "type": "!<",
+    "named": false
+  },
+  {
+    "type": "!<=",
+    "named": false
+  },
+  {
     "type": "!=",
     "named": false
   },
@@ -4590,7 +4650,19 @@
     "named": false
   },
   {
+    "type": "!==",
+    "named": false
+  },
+  {
     "type": "!===",
+    "named": false
+  },
+  {
+    "type": "!>",
+    "named": false
+  },
+  {
+    "type": "!>=",
     "named": false
   },
   {
@@ -5381,6 +5453,10 @@
   },
   {
     "type": "operator_name",
+    "named": true
+  },
+  {
+    "type": "operator_reference",
     "named": true
   },
   {
